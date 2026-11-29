@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1b4332">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="القياسات المختبرية">
+<title>حاسبة القياسات المختبرية المتقدمة (PWA)</title>
+<link id="pwa-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D8%A7%D9%84%D9%82%D9%8A%D8%A7%D8%B3%D8%A7%D8%AA%20%D8%A7%D9%84%D9%85%D8%AE%D8%AA%D8%A8%D8%B1%D9%8A%D8%A9%20%D8%A7%D9%84%D9%85%D8%AA%D9%82%D8%AF%D9%85%22%2C%22short_name%22%3A%22%D8%A7%D9%84%D9%82%D9%8A%D8%A7%D8%B3%D8%A7%D8%AA%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f4f6f8%22%2C%22theme_color%22%3A%22%231b4332%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520100%2520100%27%253E%253Crect%2520width%3D%27100%27%2520height%3D%27100%27%2520rx%3D%2720%27%2520fill%3D%27%25231b4332%27%2F%253E%253Ctext%2520x%3D%2750%27%2520y%3D%2764%27%2520font-size%3D%2746%27%2520text-anchor%3D%27middle%27%2520fill%3D%27%2523ffffff%27%253E%25D9%2585%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+<link id="pwa-icon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Crect%20width='100'%20height='100'%20rx='20'%20fill='%231b4332'/%3E%3Ctext%20x='50'%20y='64'%20font-size='46'%20text-anchor='middle'%20fill='%23ffffff'%3E%D9%85%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --primary: #1b4332;
+    --primary-light: #2d6a4f;
+    --accent: #d8f3dc;
+    --bg: #f4f6f8;
+    --card-bg: #ffffff;
+    --text: #212529;
+    --border: #ced4da;
+    --result-bg: #eef7e6;
+    --danger: #dc3545;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    padding: 1.3rem 2rem;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    position: relative;
+  }
+  header h1 { margin: 0 0 0.4rem; font-size: 1.55rem; }
+  header p { margin: 0; opacity: 0.92; font-size: 0.92rem; }
+  .status-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.7rem;
+    background: rgba(255, 255, 255, 0.14);
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+  }
+  .btn-install {
+    background: #ffffff;
+    color: var(--primary);
+    border: none;
+    border-radius: 999px;
+    padding: 0.3rem 0.75rem;
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+    display: none;
+  }
+  .btn-install:hover { background: var(--accent); }
+  .container {
+    max-width: 1380px;
+    margin: 1.5rem auto;
+    padding: 0 1rem;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1.2rem;
+    justify-content: center;
+  }
+  .tab-btn {
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--primary-light);
+    background: white;
+    color: var(--primary);
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.88rem;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { background: var(--accent); }
+  .tab-btn.active {
+    background: var(--primary);
+    color: white;
+  }
+  .card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    border: 1px solid #dee2e6;
+    display: none;
+  }
+  .card.active { display: block; }
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 0.8rem;
+    margin-bottom: 1rem;
+  }
+  .card-header h2 {
+    margin: 0;
+    color: var(--primary);
+    font-size: 1.3rem;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .btn {
+    padding: 0.5rem 0.9rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.88rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-add { background: var(--primary-light); color: white; }
+  .btn-paste { background: #028090; color: white; }
+  .btn-copy { background: #e07a5f; color: white; }
+  .btn-copy-all { background: #3d405b; color: white; }
+  .btn-clear { background: #6c757d; color: white; }
+  .btn-del {
+    background: #ffe5e5;
+    color: var(--danger);
+    border: 1px solid #f5c2c7;
+    padding: 0.25rem 0.55rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .btn-del:hover { background: var(--danger); color: white; }
+  .hint-bar {
+    background: #fff3cd;
+    color: #664d03;
+    border: 1px solid #ffecb5;
+    padding: 0.6rem 1rem;
+    border-radius: 6px;
+    font-size: 0.86rem;
+    margin-bottom: 1rem;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    max-height: 550px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+    font-size: 0.92rem;
+  }
+  thead th {
+    background: var(--primary);
+    color: white;
+    padding: 0.7rem 0.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    white-space: nowrap;
+  }
+  thead th.res-col {
+    background: #2b5944;
+  }
+  tbody td {
+    border: 1px solid #dee2e6;
+    padding: 0.35rem 0.4rem;
+    white-space: nowrap;
+  }
+  tbody tr:nth-child(even) { background: #f8f9fa; }
+  tbody tr:hover { background: #f1f8f4; }
+  td.res-cell {
+    background: var(--result-bg);
+    font-weight: 600;
+    color: var(--primary);
+    padding: 0.45rem 0.6rem;
+  }
+  tbody tr:nth-child(even) td.res-cell {
+    background: #e3f1d8;
+  }
+  td input {
+    width: 100%;
+    min-width: 82px;
+    padding: 0.4rem 0.5rem;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+    text-align: center;
+    font-size: 0.92rem;
+    background: white;
+  }
+  td input:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 2px rgba(45, 106, 79, 0.2);
+  }
+  .formula-note {
+    margin-top: 0.9rem;
+    font-size: 0.84rem;
+    color: #495057;
+    background: #f1f3f5;
+    padding: 0.6rem 1rem;
+    border-radius: 6px;
+    direction: ltr;
+    text-align: left;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background: #1b4332;
+    color: white;
+    padding: 0.8rem 1.3rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    z-index: 9999;
+    font-weight: 600;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>برنامج القياسات المختبرية المتقدم (PWA)</h1>
+  <p>حفظ تلقائي في المتصفح • معامل التخفيف ووزن العينة • لصق مباشر من Excel (Ctrl+V) • عمل دون إنترنت</p>
+  <div class="status-bar">
+    <span id="net-status">وضع التشغيل: جاهز للعمل دون إنترنت</span>
+    <button id="btn-install" class="btn-install" type="button">⬇ تثبيت البرنامج على الحاسبة</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs" id="tabs"></div>
+  <div id="sections-container"></div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+var STORAGE_KEY = "lab_measurements_advanced_v2_state";
+var CACHE_NAME = "lab-measurements-pwa-v1";
+var deferredInstallPrompt = null;
+
+function showToast(msg) {
+  var t = document.getElementById("toast");
+  t.innerText = msg;
+  t.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(function() { t.style.display = "none"; }, 3000);
+}
+
+function fmt(num, dec) {
+  if (dec === undefined) dec = 4;
+  if (num === null || num === undefined || isNaN(num) || !isFinite(num)) return "-";
+  return Number(num.toFixed(dec));
+}
+
+function safeFactor(df, w) {
+  var d = isNaN(df) ? 1 : df;
+  var wt = isNaN(w) ? 1 : w;
+  if (wt === 0) return NaN;
+  return d / wt;
+}
+
+var SHEETS = [
+  {
+    id: "texture",
+    title: "1. النسجة (Texture)",
+    formula: "Silt+Clay (%) = (((T1 - 20) * 0.4 + M1) / 40) * 100 | Clay (%) = (((T2 - 20) * 0.4 + M2) / 40) * 100 | Sand (%) = 100 - (Silt+Clay) | Silt (%) = (Silt+Clay) - Clay",
+    inputs: [
+      { key: "t1", label: "T1 (°C)", default: 26.8 },
+      { key: "m1", label: "M1 (g/L)", default: 28 },
+      { key: "t2", label: "T2 (°C)", default: 25.1 },
+      { key: "m2", label: "M2 (g/L)", default: 10 }
+    ],
+    outputs: [
+      { key: "sc", label: "الغرين + الطين (%)" },
+      { key: "sand", label: "الرمل Sand (%)" },
+      { key: "clay", label: "الطين Clay (%)" },
+      { key: "silt", label: "الغرين Silt (%)" },
+      { key: "cls", label: "صنف النسجة (Texture)" }
+    ],
+    calc: function(inp) {
+      if ([inp.t1, inp.m1, inp.t2, inp.m2].some(function(v){ return isNaN(v); })) return { sc: "-", sand: "-", clay: "-", silt: "-", cls: "-" };
+      var sc_f = (((inp.t1 - 20) * 0.4) + inp.m1) / 40;
+      var sand_f = 1 - sc_f;
+      var clay_f = (((inp.t2 - 20) * 0.4) + inp.m2) / 40;
+      var silt_f = sc_f - clay_f;
+      var I = sand_f * 100, J = clay_f * 100, K = silt_f * 100;
+      var classes = [];
+      if (J >= 40 && K < 40 && I <= 45) classes.push("طينية");
+      if (J >= 40 && K >= 40) classes.push("طينية غرينية");
+      if (J >= 35 && I >= 45) classes.push("طينية رملية");
+      if (J < 40 && J > 27 && I < 20) classes.push("مزيجة طينية غرينية");
+      if (J > 27 && J < 40 && I < 46 && I > 20) classes.push("مزيجة طينية");
+      if (J > 20 && J < 35 && K < 28 && I > 45) classes.push("مزيجة طينية رملية");
+      if (K > 80 && J < 12) classes.push("غرينية");
+      if ((K >= 50 && J > 12 && J < 27) || (K > 50 && K < 80 && J < 12)) classes.push("مزيجة غرينية");
+      if (J > 7 && J < 27 && K > 28 && I <= 52 && K < 50) classes.push("مزيجة");
+      if ((J > 7 && J < 20 && I > 52 && K + 2 * J >= 30) || (J < 7 && K < 50 && I > 43)) classes.push("مزيجة رملية");
+      if (I > 70 && I < 91 && K + 1.5 * J > 15 && K + 2 * J < 30) classes.push("رملية مزيجة");
+      if (I > 85 && K + 1.5 * J < 15) classes.push("رملية");
+      return {
+        sc: fmt(sc_f * 100, 2) + " %",
+        sand: fmt(I, 2) + " %",
+        clay: fmt(J, 2) + " %",
+        silt: fmt(K, 2) + " %",
+        cls: classes.length ? classes.join(" / ") : "خارج التصنيف"
+      };
+    }
+  },
+  {
+    id: "gypsum",
+    title: "2. الجبس (Gypsum)",
+    formula: "RC = 14.106 * EC - 1.5981 | meq/L = RC / 25 | meq/100g = 100 * (meq/L) / (Ratio * Extract * W_factor) | Gypsum (%) = meq/100g * 0.082",
+    inputs: [
+      { key: "ec", label: "الايصالية EC (dS/m)", default: 0.276 },
+      { key: "ratio", label: "نسبة تربة:ماء (0.004 للتخفيف 1:250)", default: 0.004 },
+      { key: "ext", label: "المستخلص (mL)", default: 20 },
+      { key: "df", label: "معامل التخفيف (DF)", default: 1 },
+      { key: "w", label: "وزن العينة (g)", default: 1 }
+    ],
+    outputs: [
+      { key: "rc", label: "RC (dS/m)" },
+      { key: "meq", label: "التركيز (meq/L)" },
+      { key: "meq100", label: "ملي مكافئ/100غم (meq/100g)" },
+      { key: "pct", label: "نسبة الجبس (%)" }
+    ],
+    calc: function(inp) {
+      var fac = safeFactor(inp.df, inp.w);
+      if ([inp.ec, inp.ratio, inp.ext, fac].some(function(v){ return isNaN(v); }) || inp.ratio === 0 || inp.ext === 0) return { rc: "-", meq: "-", meq100: "-", pct: "-" };
+      var rc = 14.106 * inp.ec - 1.5981;
+      var meq = (rc / 25) * (isNaN(inp.df) ? 1 : inp.df);
+      var meq100 = (100 * ((rc / 25) * fac)) / (inp.ratio * inp.ext);
+      var pct = meq100 * 0.082;
+      return {
+        rc: fmt(rc, 4) + " dS/m",
+        meq: fmt(meq, 4) + " meq/L",
+        meq100: fmt(meq100, 4) + " meq/100g",
+        pct: fmt(pct, 4) + " %"
+      };
+    }
+  },
+  {
+    id: "sodium",
+    title: "3. الصوديوم (Na)",
+    formula: "Na (meq/L) = (Reading * DF / W) / 23",
+    inputs: [
+      { key: "r", label: "قراءة الجهاز (ppm)", default: 625.5 },
+      { key: "df", label: "معامل التخفيف (DF)", default: 1 },
+      { key: "w", label: "وزن العينة (g)", default: 1 }
+    ],
+    outputs: [{ key: "na", label: "تركيز الصوديوم Na (meq/L)" }],
+    calc: function(inp) {
+      var fac = safeFactor(inp.df, inp.w);
+      return (isNaN(inp.r) || isNaN(fac)) ? { na: "-" } : { na: fmt(((inp.r * fac) / 23), 4) + " meq/L" };
+    }
+  },
+  {
+    id: "sulfate",
+    title: "4. الكبريتات (SO4)",
+    formula: "Concentration (ppm) = ((Reading - 0.118) / 0.0705) * (DF / W) | Sulfate (meq/L) = Concentration / 0.5",
+    inputs: [
+      { key: "r", label: "قراءة الجهاز", default: 1.2 },
+      { key: "df", label: "معامل التخفيف (DF)", default: 1 },
+      { key: "w", label: "وزن العينة (g)", default: 1 }
+    ],
+    outputs: [
+      { key: "conc", label: "التركيز (ppm)" },
+      { key: "so4", label: "الكبريتات SO4 (meq/L)" }
+    ],
+    calc: function(inp) {
+      var fac = safeFactor(inp.df, inp.w);
+      if (isNaN(inp.r) || isNaN(fac)) return { conc: "-", so4: "-" };
+      var c = ((inp.r - 0.118) / 0.0705) * fac;
+      return { conc: fmt(c, 4) + " ppm", so4: fmt(c / 0.5, 4) + " meq/L" };
+    }
+  },
+  {
+    id: "potassium",
+    title: "5. البوتاسيوم (K)",
+    formula: "K (meq/L) = (Reading * DF / W) / 39",
+    inputs: [
+      { key: "r", label: "قراءة الجهاز (ppm)", default: 77.8 },
+      { key: "df", label: "معامل التخفيف (DF)", default: 1 },
+      { key: "w", label: "وزن العينة (g)", default: 1 }
+    ],
+    outputs: [{ key: "k", label: "تركيز البوتاسيوم K (meq/L)" }],
+    calc: function(inp) {
+      var fac = safeFactor(inp.df, inp.w);
+      return (isNaN(inp.r) || isNaN(fac)) ? { k: "-" } : { k: fmt(((inp.r * fac) / 39), 4) + " meq/L" };
+    }
+  },
+  {
+    id: "lime",
+    title: "6. الكلس (CaCO3)",
+    formula: "CaCO3 (%) = ((10 - Burette_Reading) * 5 * DF) / W",
+    inputs: [
+      { key: "r", label: "قراءة السحاحة (mL)", default: 1 },
+      { key: "df", label: "معامل التخفيف (DF)", default: 1 },
+      { key: "w", label: "وزن العينة (g)", default: 1 }
+    ],
+    outputs: [{ key: "lime", label: "نسبة الكلس (%)" }],
+    calc: function(inp) {
+      var fac = safeFactor(inp.df, inp.w);
+      return (isNaN(inp.r) || isNaN(fac)) ? { lime: "-" } : { lime: fmt(((10 - inp.r) * 5) * fac, 2) + " %" };
+    }
+  },
+  {
+    id: "om",
+    title: "7. المادة العضوية (OM)",
+    formula: "OC (%) = ((Reading - Blank) * N * 0.3 * DF) / W | OM (%) = OC (%) * 1.724 | OM (g/kg) = OM (%) * 10",
+    inputs: [
+      { key: "r", label: "القراءة (mL)", default: 21.5 },
+      { key: "b", label: "البلانك (mL)", default: 20 },
+      { key: "n", label: "العيارية (N)", default: 0.526 },
+      { key: "df", label: "معامل التخفيف (DF)", default: 1 },
+      { key: "w", label: "وزن العينة (g)", default: 1 }
+    ],
+    outputs: [
+      { key: "oc", label: "الكاربون العضوي (%)" },
+      { key: "om_pct", label: "المادة العضوية (%)" },
+      { key: "om_gkg", label: "المادة العضوية (g/kg)" }
+    ],
+    calc: function(inp) {
+      var fac = safeFactor(inp.df, inp.w);
+      if ([inp.r, inp.b, inp.n, fac].some(function(v){ return isNaN(v); })) return { oc: "-", om_pct: "-", om_gkg: "-" };
+      var oc = ((inp.r - inp.b) * inp.n * 0.3) * fac;
+      var om = oc * 1.724;
+      return { oc: fmt(oc, 4) + " %", om_pct: fmt(om, 4) + " %", om_gkg: fmt(om * 10, 4) + " g/kg" };
+    }
+  },
+  {
+    id: "chloride",
+    title: "8. الكلوريدات (Cl)",
+    formula: "Cl (meq/L) = (((Reading - Blank) * 5) / 2) * (DF / W)",
+    inputs: [
+      { key: "r", label: "القراءة (mL)", default: 7.5 },
+      { key: "b", label: "البلانك (mL)", default: 5 },
+      { key: "df", label: "معامل التخفيف (DF)", default: 1 },
+      { key: "w", label: "وزن العينة (g)", default: 1 }
+    ],
+    outputs: [{ key: "cl", label: "تركيز الكلوريدات Cl (meq/L)" }],
+    calc: function(inp) {
+      var fac = safeFactor(inp.df, inp.w);
+      return ([inp.r, inp.b, fac].some(function(v){ return isNaN(v); })) ? { cl: "-" } : { cl: fmt((((inp.r - inp.b) * 5) / 2) * fac, 4) + " meq/L" };
+    }
+  },
+  {
+    id: "nitrogen",
+    title: "9. النتروجين (N)",
+    formula: "N (%) = ((Reading * 0.1 * 14.01 * 100) / (Sample_Weight * 1000)) * DF",
+    inputs: [
+      { key: "r", label: "قراءة التسحيح (mL)", default: 7 },
+      { key: "df", label: "معامل التخفيف (DF)", default: 1 },
+      { key: "w", label: "وزن العينة (g)", default: 0.5 }
+    ],
+    outputs: [{ key: "n", label: "نسبة النتروجين (%)" }],
+    calc: function(inp) {
+      var d = isNaN(inp.df) ? 1 : inp.df;
+      return (isNaN(inp.r) || isNaN(inp.w) || inp.w === 0) ? { n: "-" } : { n: fmt((((inp.r * 0.1 * 14.01 * 100) / (inp.w * 1000)) * d), 4) + " %" };
+    }
+  },
+  {
+    id: "nitrate",
+    title: "10. النترات (NO3)",
+    formula: "NO3 (ppm) = (((Reading * 14.01 * 0.01 * 1000) / 20) * DF) / W | NO3 (%) = NO3 (ppm) / 10000",
+    inputs: [
+      { key: "r", label: "القراءة", default: 76 },
+      { key: "df", label: "معامل التخفيف (DF)", default: 1 },
+      { key: "w", label: "وزن العينة (g)", default: 1 }
+    ],
+    outputs: [
+      { key: "ppm", label: "النترات (ppm)" },
+      { key: "pct", label: "النسبة المئوية (%)" }
+    ],
+    calc: function(inp) {
+      var fac = safeFactor(inp.df, inp.w);
+      if (isNaN(inp.r) || isNaN(fac)) return { ppm: "-", pct: "-" };
+      var ppm = ((inp.r * 14.01 * 0.01 * 1000) / 20) * fac;
+      return { ppm: fmt(ppm, 4) + " ppm", pct: fmt(ppm / 10000, 5) + " %" };
+    }
+  },
+  {
+    id: "tds",
+    title: "11. الأملاح (TDS & EC)",
+    formula: "TDS (ppm) = EC * K * DF | EC (dS/m) = (TDS * DF) / K",
+    inputs: [
+      { key: "ec", label: "EC (dS/m)", default: 1 },
+      { key: "k", label: "معامل التحويل K", default: 640 },
+      { key: "tds_in", label: "TDS المدخل (ppm)", default: 1000 },
+      { key: "df", label: "معامل التخفيف (DF)", default: 1 }
+    ],
+    outputs: [
+      { key: "tds_out", label: "TDS المحسوب (ppm)" },
+      { key: "ec_out", label: "EC المحسوب (dS/m)" }
+    ],
+    calc: function(inp) {
+      var d = isNaN(inp.df) ? 1 : inp.df;
+      return {
+        tds_out: (!isNaN(inp.ec) && !isNaN(inp.k)) ? fmt(inp.ec * inp.k * d, 2) + " ppm" : "-",
+        ec_out: (!isNaN(inp.tds_in) && !isNaN(inp.k) && inp.k !== 0) ? fmt((inp.tds_in * d) / inp.k, 4) + " dS/m" : "-"
+      };
+    }
+  },
+  {
+    id: "cec",
+    title: "12. السعة التبادلية (CEC)",
+    formula: "CEC (meq/100g) = (((Na_Reading * 2) / 23) * DF) / W | Na (ppm) = (((CEC_Reading * 23) / 2) * DF) / W",
+    inputs: [
+      { key: "na", label: "قراءة Na (ppm)", default: 225 },
+      { key: "cec_in", label: "قراءة CEC (meq/100g)", default: 22 },
+      { key: "df", label: "معامل التخفيف (DF)", default: 1 },
+      { key: "w", label: "وزن العينة (g)", default: 1 }
+    ],
+    outputs: [
+      { key: "cec_out", label: "CEC المحسوب (meq/100g)" },
+      { key: "na_out", label: "Na المحسوب (ppm)" }
+    ],
+    calc: function(inp) {
+      var fac = safeFactor(inp.df, inp.w);
+      return {
+        cec_out: (!isNaN(inp.na) && !isNaN(fac)) ? fmt(((inp.na * 2) / 23) * fac, 4) + " meq/100g" : "-",
+        na_out: (!isNaN(inp.cec_in) && !isNaN(fac)) ? fmt(((inp.cec_in * 23) / 2) * fac, 4) + " ppm" : "-"
+      };
+    }
+  }
+];
+
+function registerPWA() {
+  var statusEl = document.getElementById("net-status");
+  var installBtn = document.getElementById("btn-install");
+
+  function updateOnlineStatus() {
+    if (!statusEl) return;
+    statusEl.innerText = navigator.onLine
+      ? "وضع التشغيل: متصل (مدعوم بالعمل دون إنترنت)"
+      : "وضع التشغيل: دون إنترنت (Offline Cache نشط)";
+  }
+
+  window.addEventListener("online", updateOnlineStatus);
+  window.addEventListener("offline", updateOnlineStatus);
+  updateOnlineStatus();
+
+  window.addEventListener("beforeinstallprompt", function(e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (installBtn) installBtn.style.display = "inline-block";
+  });
+
+  if (installBtn) {
+    installBtn.addEventListener("click", function() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(function() {
+        deferredInstallPrompt = null;
+        installBtn.style.display = "none";
+      });
+    });
+  }
+
+  if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
+    var swCode = [
+      "const CACHE = '" + CACHE_NAME + "';",
+      "self.addEventListener('install', event => {",
+      "  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll([self.registration.scope])).then(() => self.skipWaiting()));",
+      "});",
+      "self.addEventListener('activate', event => {",
+      "  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));",
+      "});",
+      "self.addEventListener('fetch', event => {",
+      "  if (event.request.method !== 'GET') return;",
+      "  event.respondWith(",
+      "    caches.match(event.request).then(cached => cached || fetch(event.request).then(res => {",
+      "      const copy = res.clone();",
+      "      caches.open(CACHE).then(cache => cache.put(event.request, copy)).catch(() => {});",
+      "      return res;",
+      "    }).catch(() => cached))",
+      "  );",
+      "});"
+    ].join("\n");
+
+    try {
+      var blob = new Blob([swCode], { type: "application/javascript" });
+      var swUrl = URL.createObjectURL(blob);
+      navigator.serviceWorker.register(swUrl).catch(function() {});
+    } catch (e) {}
+  }
+}
+
+function loadSavedState() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveState() {
+  try {
+    var state = { activeTab: null, sheets: {} };
+    var activeBtn = document.querySelector(".tab-btn.active");
+    if (activeBtn && activeBtn.dataset.sheetId) {
+      state.activeTab = activeBtn.dataset.sheetId;
+    }
+    SHEETS.forEach(function(sheet) {
+      var tbody = document.getElementById("tbody_" + sheet.id);
+      if (!tbody) return;
+      var rowsData = [];
+      Array.from(tbody.rows).forEach(function(tr) {
+        var rowVals = {};
+        tr.querySelectorAll("input").forEach(function(inp) {
+          rowVals[inp.getAttribute("data-key")] = inp.value;
+        });
+        rowsData.push(rowVals);
+      });
+      state.sheets[sheet.id] = rowsData;
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function initApp() {
+  registerPWA();
+
+  var tabsEl = document.getElementById("tabs");
+  var containerEl = document.getElementById("sections-container");
+  var saved = loadSavedState();
+  var targetTab = (saved && saved.activeTab && SHEETS.some(function(s){ return s.id === saved.activeTab; }))
+    ? saved.activeTab
+    : SHEETS[0].id;
+
+  SHEETS.forEach(function(sheet) {
+    var isActive = sheet.id === targetTab;
+    var btn = document.createElement("button");
+    btn.className = "tab-btn" + (isActive ? " active" : "");
+    btn.dataset.sheetId = sheet.id;
+    btn.innerText = sheet.title;
+    btn.onclick = function() { openTab(sheet.id, btn); };
+    tabsEl.appendChild(btn);
+
+    var card = document.createElement("div");
+    card.id = "card_" + sheet.id;
+    card.className = "card" + (isActive ? " active" : "");
+
+    var header = document.createElement("div");
+    header.className = "card-header";
+
+    var h2 = document.createElement("h2");
+    h2.innerText = sheet.title;
+    header.appendChild(h2);
+
+    var toolbar = document.createElement("div");
+    toolbar.className = "toolbar";
+
+    var btnAdd1 = document.createElement("button");
+    btnAdd1.className = "btn btn-add";
+    btnAdd1.innerText = "➕ إضافة صف";
+    btnAdd1.onclick = function() { addRows(sheet.id, 1, false); };
+
+    var btnAdd5 = document.createElement("button");
+    btnAdd5.className = "btn btn-add";
+    btnAdd5.innerText = "➕ إضافة 5 صفوف";
+    btnAdd5.onclick = function() { addRows(sheet.id, 5, false); };
+
+    var btnPaste = document.createElement("button");
+    btnPaste.className = "btn btn-paste";
+    btnPaste.innerText = "📋 لصق قراءات من الحافظة";
+    btnPaste.onclick = function() { pasteFromClipboard(sheet.id); };
+
+    var btnCopyRes = document.createElement("button");
+    btnCopyRes.className = "btn btn-copy";
+    btnCopyRes.innerText = "📄 نسخ النتائج فقط";
+    btnCopyRes.onclick = function() { copyResults(sheet.id, false); };
+
+    var btnCopyAll = document.createElement("button");
+    btnCopyAll.className = "btn btn-copy-all";
+    btnCopyAll.innerText = "📊 نسخ الجدول كاملاً";
+    btnCopyAll.onclick = function() { copyResults(sheet.id, true); };
+
+    var btnClear = document.createElement("button");
+    btnClear.className = "btn btn-clear";
+    btnClear.innerText = "🗑️ تفريغ";
+    btnClear.onclick = function() { clearTable(sheet.id); };
+
+    toolbar.appendChild(btnAdd1);
+    toolbar.appendChild(btnAdd5);
+    toolbar.appendChild(btnPaste);
+    toolbar.appendChild(btnCopyRes);
+    toolbar.appendChild(btnCopyAll);
+    toolbar.appendChild(btnClear);
+    header.appendChild(toolbar);
+    card.appendChild(header);
+
+    var hint = document.createElement("div");
+    hint.className = "hint-bar";
+    hint.innerHTML = "يتم حفظ بياناتك تلقائياً في المتصفح والعمل دون إنترنت. يمكنك لصق القراءات من Excel بـ <b>Ctrl + V</b> أو زر <b>لصق قراءات من الحافظة</b>.";
+    card.appendChild(hint);
+
+    var wrap = document.createElement("div");
+    wrap.className = "table-wrap";
+
+    var table = document.createElement("table");
+    table.id = "table_" + sheet.id;
+
+    var thead = document.createElement("thead");
+    var trHead = document.createElement("tr");
+
+    var thNum = document.createElement("th");
+    thNum.innerText = "#";
+    trHead.appendChild(thNum);
+
+    sheet.inputs.forEach(function(inp) {
+      var th = document.createElement("th");
+      th.innerText = inp.label;
+      trHead.appendChild(th);
+    });
+
+    sheet.outputs.forEach(function(out) {
+      var th = document.createElement("th");
+      th.className = "res-col";
+      th.innerText = out.label;
+      trHead.appendChild(th);
+    });
+
+    var thDel = document.createElement("th");
+    thDel.innerText = "حذف";
+    trHead.appendChild(thDel);
+
+    thead.appendChild(trHead);
+    table.appendChild(thead);
+
+    var tbody = document.createElement("tbody");
+    tbody.id = "tbody_" + sheet.id;
+    table.appendChild(tbody);
+
+    wrap.appendChild(table);
+    card.appendChild(wrap);
+
+    var formulaNote = document.createElement("div");
+    formulaNote.className = "formula-note";
+    formulaNote.innerText = sheet.formula;
+    card.appendChild(formulaNote);
+
+    containerEl.appendChild(card);
+
+    var savedRows = saved && saved.sheets && Array.isArray(saved.sheets[sheet.id]) ? saved.sheets[sheet.id] : null;
+    if (savedRows && savedRows.length > 0) {
+      savedRows.forEach(function(rowVals) {
+        addCustomRow(sheet.id, rowVals, false);
+      });
+    } else {
+      addRows(sheet.id, 1, true);
+    }
+  });
+  saveState();
+}
+
+function openTab(sheetId, btn) {
+  document.querySelectorAll(".card").forEach(function(c) { c.classList.remove("active"); });
+  document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.remove("active"); });
+  document.getElementById("card_" + sheetId).classList.add("active");
+  btn.classList.add("active");
+  saveState();
+}
+
+function addCustomRow(sheetId, presetValues, shouldSave) {
+  if (shouldSave === undefined) shouldSave = true;
+  var sheet = SHEETS.find(function(s) { return s.id === sheetId; });
+  var tbody = document.getElementById("tbody_" + sheetId);
+  var tr = document.createElement("tr");
+
+  var tdNum = document.createElement("td");
+  tdNum.className = "row-num";
+  tr.appendChild(tdNum);
+
+  sheet.inputs.forEach(function(inp, colIdx) {
+    var td = document.createElement("td");
+    var input = document.createElement("input");
+    input.type = "number";
+    input.step = "any";
+    input.setAttribute("data-key", inp.key);
+    input.setAttribute("data-col", String(colIdx));
+    if (presetValues && presetValues[inp.key] !== undefined) {
+      input.value = presetValues[inp.key];
+    } else {
+      input.value = "";
+    }
+    input.oninput = function() { recalcRow(input); };
+    input.onpaste = function(e) { handleCellPaste(e, sheetId, input); };
+    td.appendChild(input);
+    tr.appendChild(td);
+  });
+
+  sheet.outputs.forEach(function(out) {
+    var tdRes = document.createElement("td");
+    tdRes.className = "res-cell";
+    tdRes.setAttribute("data-out", out.key);
+    tdRes.innerText = "-";
+    tr.appendChild(tdRes);
+  });
+
+  var tdDel = document.createElement("td");
+  var btnDel = document.createElement("button");
+  btnDel.className = "btn-del";
+  btnDel.title = "حذف الصف";
+  btnDel.innerText = "✕";
+  btnDel.onclick = function() { deleteRow(btnDel, sheetId); };
+  tdDel.appendChild(btnDel);
+  tr.appendChild(tdDel);
+
+  tbody.appendChild(tr);
+  recalcTr(tr, sheet);
+  updateRowNumbers(sheetId);
+  if (shouldSave) saveState();
+}
+
+function addRows(sheetId, count, useDefaults) {
+  if (count === undefined) count = 1;
+  if (useDefaults === undefined) useDefaults = false;
+  var sheet = SHEETS.find(function(s) { return s.id === sheetId; });
+
+  for (var i = 0; i < count; i++) {
+    var vals = {};
+    if (useDefaults) {
+      sheet.inputs.forEach(function(inp) { vals[inp.key] = inp.default; });
+    }
+    addCustomRow(sheetId, vals, false);
+  }
+  saveState();
+}
+
+function deleteRow(btn, sheetId) {
+  var tbody = document.getElementById("tbody_" + sheetId);
+  if (tbody.rows.length <= 1) {
+    tbody.rows[0].querySelectorAll("input").forEach(function(inp) { inp.value = ""; });
+    recalcTr(tbody.rows[0], SHEETS.find(function(s) { return s.id === sheetId; }));
+    saveState();
+    return;
+  }
+  btn.closest("tr").remove();
+  updateRowNumbers(sheetId);
+  saveState();
+}
+
+function clearTable(sheetId) {
+  var tbody = document.getElementById("tbody_" + sheetId);
+  tbody.innerHTML = "";
+  addRows(sheetId, 1, false);
+  saveState();
+  showToast("تم تفريغ الجدول وحفظ التغيير");
+}
+
+function updateRowNumbers(sheetId) {
+  var tbody = document.getElementById("tbody_" + sheetId);
+  Array.from(tbody.rows).forEach(function(tr, index) {
+    tr.querySelector(".row-num").innerText = index + 1;
+  });
+}
+
+function recalcRow(inputEl) {
+  var tr = inputEl.closest("tr");
+  var sheetId = tr.closest("tbody").id.replace("tbody_", "");
+  var sheet = SHEETS.find(function(s) { return s.id === sheetId; });
+  recalcTr(tr, sheet);
+  saveState();
+}
+
+function recalcTr(tr, sheet) {
+  var inpObj = {};
+  tr.querySelectorAll("input").forEach(function(inp) {
+    inpObj[inp.getAttribute("data-key")] = parseFloat(inp.value);
+  });
+  var res = sheet.calc(inpObj);
+  sheet.outputs.forEach(function(out) {
+    var td = tr.querySelector("td[data-out=\"" + out.key + "\"]");
+    if (td) td.innerText = (res[out.key] !== undefined) ? res[out.key] : "-";
+  });
+}
+
+function handleCellPaste(e, sheetId, inputEl) {
+  var clipboardData = e.clipboardData || window.clipboardData;
+  var pastedText = clipboardData.getData("text");
+  if (!pastedText) return;
+  if (pastedText.indexOf("\n") !== -1 || pastedText.indexOf("\t") !== -1) {
+    e.preventDefault();
+    var startTr = inputEl.closest("tr");
+    var tbody = document.getElementById("tbody_" + sheetId);
+    var startRowIdx = Array.from(tbody.rows).indexOf(startTr);
+    var startColIdx = parseInt(inputEl.getAttribute("data-col"), 10);
+    applyPastedMatrix(sheetId, pastedText, startRowIdx, startColIdx);
+  }
+}
+
+function pasteFromClipboard(sheetId) {
+  if (!navigator.clipboard || !navigator.clipboard.readText) {
+    showToast("اضغط داخل أول خلية إدخال واستخدم Ctrl + V للصق.");
+    return;
+  }
+  navigator.clipboard.readText().then(function(text) {
+    if (!text || !text.trim()) {
+      showToast("الحافظة فارغة! انسخ القراءات من Excel أولاً.");
+      return;
+    }
+    var tbody = document.getElementById("tbody_" + sheetId);
+    var startRowIdx = tbody.rows.length;
+    if (tbody.rows.length === 1) {
+      var firstInputs = Array.from(tbody.rows[0].querySelectorAll("input"));
+      if (firstInputs.every(function(i) { return i.value === ""; })) startRowIdx = 0;
+    }
+    applyPastedMatrix(sheetId, text, startRowIdx, 0);
+  }).catch(function() {
+    showToast("يرجى الضغط داخل أول خلية إدخال واستخدام Ctrl + V للصق.");
+  });
+}
+
+function applyPastedMatrix(sheetId, rawText, startRowIdx, startColIdx) {
+  var sheet = SHEETS.find(function(s) { return s.id === sheetId; });
+  var tbody = document.getElementById("tbody_" + sheetId);
+  var lines = rawText.replace(/\r/g, "").split("\n").filter(function(line) { return line.trim() !== ""; });
+  if (!lines.length) return;
+
+  var neededRows = startRowIdx + lines.length;
+  while (tbody.rows.length < neededRows) {
+    addRows(sheetId, 1, false);
+  }
+
+  lines.forEach(function(line, rOffset) {
+    var cells = line.split("\t");
+    var tr = tbody.rows[startRowIdx + rOffset];
+    var inputs = tr.querySelectorAll("input");
+    cells.forEach(function(val, cOffset) {
+      var targetCol = startColIdx + cOffset;
+      if (targetCol < inputs.length) {
+        var cleaned = val.trim().replace(/,/g, "");
+        if (!isNaN(parseFloat(cleaned))) {
+          inputs[targetCol].value = parseFloat(cleaned);
+        }
+      }
+    });
+    recalcTr(tr, sheet);
+  });
+
+  updateRowNumbers(sheetId);
+  saveState();
+  showToast("تم لصق وحساب " + lines.length + " صف بنجاح!");
+}
+
+function copyResults(sheetId, includeInputs) {
+  if (includeInputs === undefined) includeInputs = false;
+  var sheet = SHEETS.find(function(s) { return s.id === sheetId; });
+  var tbody = document.getElementById("tbody_" + sheetId);
+  var rowsText = [];
+
+  var headers = [];
+  if (includeInputs) {
+    headers.push("#");
+    sheet.inputs.forEach(function(i) { headers.push(i.label); });
+  }
+  sheet.outputs.forEach(function(o) { headers.push(o.label); });
+  rowsText.push(headers.join("\t"));
+
+  Array.from(tbody.rows).forEach(function(tr, idx) {
+    var rowArr = [];
+    if (includeInputs) {
+      rowArr.push(idx + 1);
+      tr.querySelectorAll("input").forEach(function(inp) { rowArr.push(inp.value || ""); });
+    }
+    tr.querySelectorAll("td.res-cell").forEach(function(td) { rowArr.push(td.innerText); });
+    rowsText.push(rowArr.join("\t"));
+  });
+
+  var finalStr = rowsText.join("\n");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(finalStr).then(function() {
+      showToast(includeInputs ? "تم نسخ الجدول كاملاً مع الوحدات!" : "تم نسخ عمود/أعمدة النتائج مع الوحدات!");
+    }).catch(function() { fallbackCopy(finalStr); });
+  } else {
+    fallbackCopy(finalStr);
+  }
+}
+
+function fallbackCopy(str) {
+  var ta = document.createElement("textarea");
+  ta.value = str;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand("copy");
+  document.body.removeChild(ta);
+  showToast("تم نسخ النتائج إلى الحافظة!");
+}
+
+window.onload = initApp;
+</script>
+
+</body>
+</html>
